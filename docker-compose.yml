@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  # ==================== DATABASES ====================
+  postgres-reservations:
+    image: postgres:15
+    container_name: postgres_reservations
+    environment:
+      POSTGRES_DB: reservations_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_reservations_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+
+  postgres-payments:
+    image: postgres:15
+    container_name: postgres_payments
+    environment:
+      POSTGRES_DB: payments_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_payments_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+
+  # ==================== MESSAGE BROKER ====================
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - microservices-network
+
+volumes:
+  postgres_reservations_data:
+  postgres_payments_data:
+  rabbitmq_data:
+
+networks:
+  microservices-network:
+    driver: bridge
